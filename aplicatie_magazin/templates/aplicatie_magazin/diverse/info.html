@@ -1,0 +1,15 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% block title %}Informații despre server{% endblock %}
+
+{% block title_header %}Informații despre server{% endblock %}
+
+{% block content %}
+<h1>Informații despre server</h1>
+<p>{{descriere}}</p>
+<p>{{a_str}}</p>
+<section>
+    <h2>Data și ora</h2>
+    <p>{{data_si_ora}}</p>
+</section>
+{% endblock %}

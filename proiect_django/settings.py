@@ -28,6 +28,15 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+#datele firmei care vor fi trimise catre toate paginile folosind un context processor
+DATE_FIRMA = {
+    "numele_firmei": "magazin de electrocasnice ElectroDjango",
+    "anul_infiintarii": 2026,
+    "numarul_de_telefon": "+40 123 456 789",
+    "adresa_sediului_principal": "strada aparatelor elecrocasnice numărul 123",
+    "copyright": "© 2026 ElectroDjango. Toate drepturile rezervate. Contactați-ne pentru detalii",
+    "adresa_email_aplicatie": "electrocasnicedjango@gmail.com",
+}
 
 # Application definition
 
@@ -68,6 +77,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'aplicatie_magazin.ctx_processors.procesare'
             ],
         },
     },
@@ -128,17 +138,27 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# MAILERS = {
+#     'default': {
+#         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+#     },
+# }
+#laboratorul 7
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'electrocasnicedjango@gmail.com'
+EMAIL_HOST_PASSWORD = 'fttdqbtkdwdcilys' #fttd qbtk dwdc ilys
+DEFAULT_FROM_EMAIL = 'Da-Boss <electrocasnicedjango@gmail.com>'
 
 #laboratorul 5
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'

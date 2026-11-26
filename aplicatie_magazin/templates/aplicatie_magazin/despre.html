@@ -1,0 +1,17 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% load static %}
+
+{% block title %}Despre aplicație{% endblock %}
+{% block title_header %}Despre aplicație{% endblock %}
+
+{% block content %}
+<section id="1">
+    <h1>Despre</h1>
+    <p>Aici sunt scrise informații despre aplicație</p>
+    <img src="{% static 'aplicatie_magazin/imagini/despre.png' %}" alt="despre">
+</section>
+<section id="2">
+    <h1>sectiunea 2</h1>
+</section>
+{% endblock %}

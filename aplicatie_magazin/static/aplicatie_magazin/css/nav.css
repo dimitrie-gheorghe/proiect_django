@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap');
+
+nav {
+    background-color: lightgray;
+    padding: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+nav ul {
+    list-style-type: none;
+}
+
+nav a {
+    color: black;
+    font-weight: bold;
+    text-decoration: none;
+    display: block;
+    border-radius: 10px;
+    transition: color 0.1s, background-color 0.1s, font-size 0.1s;
+}
+
+nav a:hover {
+    color: lightgray;
+    background-color: black;
+    font-size: 1.12em;
+}
+
+nav>ul.meniu {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 1px;
+}
+
+nav>ul.meniu>li {
+    flex: 0 0 200px;
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: lightcyan;
+    border-radius: 10px;
+    flex-basis: auto;
+}
+
+nav ul.submeniu {
+    visibility: hidden;
+}
+
+nav>ul.meniu>li:hover>ul.submeniu {
+    visibility: visible;
+}
+
+nav ul.submeniu>li {
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: lightcyan;
+    border-radius: 10px;
+    border-top: 1px solid white;
+}
+
+.icon,
+#check {
+    display: none;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+table,
+td,
+th {
+    border: 1px solid black;
+    border-collapse: collapse;
+}
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    border-spacing: 0;
+}
+
+table td,
+table th {
+    padding: 8px;
+}
+
+table tr:nth-child(1) {
+    background-color: cyan;
+    color: blue;
+}
+
+tr:nth-child(even) {
+    background-color: rgb(212, 212, 212);
+}
+
+tr:nth-child(odd) {
+    background-color: white;
+}
+
+.row {
+    display: flex;
+    margin-left: -5px;
+    margin-right: -5px;
+}
+
+.column {
+    flex: 50%;
+    padding: 5px;
+}
+
+body {
+    background-color: azure;
+    color: black;
+    font-family: sans-serif;
+}
+
+#top {
+    background-color: lightcyan;
+    padding: 20px;
+    border-bottom: 2px solid #000;
+    text-align: center;
+}
+
+#top>h1 {
+    margin-bottom: 20px;
+    font-family: 'Times New Roman';
+    font-variant-caps: small-caps;
+    letter-spacing: 0.04em;
+    font-size: 2.5em;
+}
+
+section {
+    padding: 15px;
+    background-color: lightgray;
+    color: black;
+    border-radius: 20px;
+    border: 2px solid black;
+
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-family: 'Times New Roman', Times, serif
+}
+
+footer {
+    background-color: lightgray;
+    padding: 25px;
+    border-top: 3px solid cyan;
+    text-align: center;
+    color: black;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+footer a {
+    color: black;
+    text-decoration: none;
+    transition: all 2s;
+}
+
+footer a:hover {
+    color: blue;
+    font-weight: bold;
+    font-size: 1.5em;
+
+}

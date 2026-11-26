@@ -3,6 +3,8 @@ from django.http import HttpResponse
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
 from django.shortcuts import redirect
+from django.core.mail import send_mail
+from django.contrib.auth.models import User, Permission
 import datetime as dt
 import locale
 
@@ -64,19 +66,41 @@ class Accesare:
         if data == "zi":
             return self.data.strftime("%d %B %Y.") # 18 Octombrie 2026.
         if data == "timp":
-            return self.data.strftime("%H:%M:%S")
+            return self.data.strftime("%H:%M:%S") # ora
         return self.data.strftime("%A, %d %B %Y.") # Duminică, 18 Octombrie 2026.
-        
+
+
+def trimite_email():
+    send_mail(
+        subject='Salutare!',
+        message='Salut. Ce mai faci?',
+        html_message='<h1>Salut</h1><p>Ce mai faci?</p>',
+        from_email='electrocasnicedjango@gmail.com',
+        recipient_list=['electrocasnicedjango@gmail.com', 'dimitriegh@gmail.com'],
+        fail_silently=False,
+    )
 
 def index(request):
+    #trimite_email()
     actualizeaza_accesari(request)
     a = request.proprietate_noua
-    return HttpResponse(
-        f"""<html><body>
-                <h1>Magazin de electrocasnice</h1>
-                <p>{request.GET.getlist("param")}</p>
-            </body></html>
-        """
+
+    utiliz = User.objects.get(username='dimitrie')
+    if utiliz.has_perm('aplicatie_magazin.view_categorie'):
+        p1 = "Utilizatorul poate face un produs vizibil pentru clienti."
+    else:
+        p1 = ""
+    if utiliz.has_perms(['aplicatie_magazin.view_categorie', 'aplicatie_magazin.can_add_group']):
+        p2 = "Utilizatorul poate face un produs vizibil pentru clienti și poate adăuga un grup."
+    else:
+        p2 = ""
+
+    return render(request, "aplicatie_magazin/principal.html",
+        {
+            "param": request.GET.getlist("param"),
+            "p1": p1,
+            "p2": p2
+        }
     )
 
 def pag1(request):
@@ -85,7 +109,7 @@ def pag1(request):
     l = len("/aplicatie_magazin")
     p = request.path[l:]
     print(p)
-    return HttpResponse(2+3)
+    return render(request, "aplicatie_magazin/diverse/pag1.html", {"response": 2 + 3})
 
 
 l=[]
@@ -95,7 +119,7 @@ def pag2(request):
     a = request.GET.get("a",10)
     print(request.GET)
     l.append(a)
-    return HttpResponse(f"<b>Am primit</b>: {l}")
+    return render(request, "aplicatie_magazin/diverse/pag2.html", {"response": l})
 
 def info(request):
     actualizeaza_accesari(request)
@@ -104,18 +128,12 @@ def info(request):
     descriere = "De la acest magazin online se pot cumpăra diverse electrocasnice (frigidere, mașini de spălat, televizoare, etc.). Site-ul pune la dispoziția utilizatorului diverse metode de căutare a categoriilor, precum și opțiuni de filtrare a rezultatelor. categoriile dorite se adaugă în coșul de cumpărături în vederea achiziționării."
     
     data = request.GET.get("data", "")
-    return HttpResponse(
-        f"""<html><body>
-                <title>Informații despre server</title>
-                <h1>Informații despre server</h1>
-                <p>{descriere}</p>
-                <p>{a.__str__()}</p>
-                <section>
-                    <h2>Data și ora</h2>
-                    <p>{a.calculeaza_data(data)}</p>
-                </section>
-            </body></html>
-        """
+    return render(request, "aplicatie_magazin/diverse/info.html",
+        {
+            "descriere": descriere,
+            "a_str": a.__str__(),
+            "data_si_ora": a.calculeaza_data(data)
+        }
     )
 
 def log(request):
@@ -164,141 +182,61 @@ def log(request):
                 eroare = f"Exista doar {len(accesari)} accesari fata de {n} accesari cerute"
     
     param_accesari = request.GET.getlist("accesari", "")
-    nr_accesari = f"""
-    <div>numarul de accesari de cand a fost pornit serverul(in sesiunea curenta): {len(accesari)}</div>
-    """ if "nr" in param_accesari else ""
-    if "detalii" in param_accesari:
-        detalii = f"""
-            <div>
-                <ul>
-                    <li>{"</li><li>".join(acc.calculeaza_data() for acc in accesari_afisate)}
-                    </li>
-                </ul>
-            </div>
-        """
-    else:
-        detalii = ""
+    nr_accesari = len(accesari) if "nr" in param_accesari else ""
+    detalii = "detalii" in param_accesari
 
-    tabel = []
     table_param = []
     for x in request.GET.getlist("tabel", ""):
         table_param.extend(x.split(","))
 
-    if len(table_param) != 0:
+    if len(table_param):
         if "tot" in table_param:
             table_param = ("id", "url", "pg", "data")
         else:
             table_param = [x for x in ("id", "url", "pg", "data") if x in table_param] # pastram ordinea
 
-        tabel.append("""
-            <style>table, td, th { border: 1px solid black; border-collapse: collapse;}</style><table><tr>
-        """)
-        for p in table_param:
-            tabel.append(f"<th>{p}</th>")
-        tabel.append("</tr>")
-        for acc in accesari_afisate:
-            tabel.append("<tr>")
-            for p in table_param:
-                tabel.append("<td>")
-                if p == "id":
-                    tabel.append(str(acc.get_id()))
-                elif p == "url":
-                    tabel.append(acc.string_url())
-                elif p == "pg":
-                    tabel.append(acc.pagina())
-                elif p == "data":
-                    tabel.append(acc.calculeaza_data())
-                tabel.append("</td>")
-            tabel.append("</tr>")
-        tabel.append("</table>")
-
     nume_accesari = [acc.pagina() for acc in accesari]
     dictionar_accesari = {}
     for pagina in set(nume_accesari):
         dictionar_accesari.update({nume_accesari.count(pagina): pagina})
-    
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>log</title>
-                <h1>log</h1>
-                <div>
-                    <ul>
-                        <li>{"</li><li>".join(f"{acc.get_id()}. {acc.string_url()}" for acc in accesari_afisate)}
-                        </li>
-                    </ul>
-                </div>
-                <p>{eroare}<p>
-                {nr_accesari}
-                {detalii}
-                <div>
-                    <h2>Parametri</h2>
-                    <ul>
-                        <li>nr parametri: {len(request.GET)}</li>
-                        <li>nume parametri: {", ".join(key for key in request.GET.keys())}</li>
-                    </ul>
-                </div>
-                <div>{"".join(tabel)}</div>
-                <div>
-                    <h2>Pagina accesată cel mai mult și pagina accesată cel mai puțin</h2>
-                    <p>Paginile care nu au fost accesate deloc nu se iau în calcul</p>
-                    <ul>
-                        <li>Pagina accesată cel mai puțin: {dictionar_accesari[min(dictionar_accesari.keys())]}</li>
-                        <li>Pagina accesată cel mai mult: {dictionar_accesari[max(dictionar_accesari.keys())]}</li>
-                    </ul>
-                </div>
-            </body></html>
-        """
+
+    return render(request, "aplicatie_magazin/diverse/log.html",
+        {
+            "accesari_afisate": accesari_afisate,
+            "eroare": eroare,
+            "nr_accesari": nr_accesari,
+            "detalii": detalii,
+            "table_param": table_param,
+            "tabel": len(table_param) != 0,
+            "nr parametri": len(request.GET),
+            "nume parametri": ", ".join(key for key in request.GET.keys()),
+            "pagina_accesata_cel_mai_putin": dictionar_accesari[min(dictionar_accesari.keys())],
+            "pagina_accesata_cel_mai_mult": dictionar_accesari[max(dictionar_accesari.keys())]
+        }
     )
 
 def istoric(request):
     actualizeaza_accesari(request)
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>Istoric</title>
-                <h1>Istoric</h1>
-                <p>Aici sunt scrise informații despre istoricul aplicației</p>
-            </body></html>
-        """
-    )
+    return render(request, "aplicatie_magazin/istoric.html")
 
 def despre(request):
     actualizeaza_accesari(request)
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>Despre</title>
-                <h1>Despre</h1>
-                <p>Aici sunt scrise informații despre aplicație</p>
-            </body></html>
-        """
-    )
+    return render(request, "aplicatie_magazin/despre.html")
 
 def pagina_accesare(request, id):
     actualizeaza_accesari(request)
     try:
         acc = accesari[int(id) - 1]
-        response = f"""
-            <p>Informații despre accesarea cu id-ul {id}</p>
-            <ul>
-                <li>id: {acc.get_id()}</li>
-                <li>url: {acc.string_url()}</li>
-                <li>pg: {acc.pagina()}</li>
-                <li>data: {acc.calculeaza_data()}</li>
-            </ul>
-        """
+        eroare = False
     except IndexError:
-        response = f"<p>EROARE: nu există accesarea cu id-ul {id}</p>"
+        eroare = True
 
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>Pagină accesare</title>
-                <h1>Pagină accesare</h1>
-                {response}
-            </body></html>
-        """
+    return render(request, "aplicatie_magazin/diverse/pagina_accesare.html",
+        {
+            "eroare": eroare,
+            "id": id,
+            "acc": acc
+        }
     )
 
 
@@ -317,63 +255,23 @@ def aduna_numere(request, nr):
         suma_numere += int(nr[i+1:])
         response = f"numar cereri: {id_cereri_numere} suma numere: {suma_numere}"
 
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>aduna_numere</title>
-                <h1>aduna_numere</h1>
-                <p>{response}</p>
-            </body></html>
-        """
-    )
+    return render(request, "aplicatie_magazin/diverse/aduna_numere.html", {"response": response})
 
 def afiseaza_liste(request):
-    lista = [(key, request.GET.getlist(key)) for key in request.GET.keys()]
-
-    response = []
-    
-    for elem in lista:
-        response.append(f"<p>{elem[0]}:</p><ul>")
-        for val in elem[1]:
-            response.append(f"<li>{val}</li>")
-        response.append("</ul>")
-
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>afiseaza_liste</title>
-                <h1>afiseaza_liste</h1>
-                <div>{"".join(response)}</div>
-            </body></html>
-        """
+    return render(request, "aplicatie_magazin/diverse/afiseaza_liste.html",
+        {
+            "lista": [(key, request.GET.getlist(key)) for key in request.GET.keys()]
+        }
     )
 
 nume = 0
 def numara_nume(request):
     global nume
     nume += 1
-
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>numara_nume</title>
-                <h1>numara_nume</h1>
-                <div>{nume}</div>
-            </body></html>
-        """
-    )
+    return render(request, "aplicatie_magazin/diverse/numara_nume.html", {"response": nume})
 
 def cauta_subsir(request, s):
-
-    return HttpResponse(
-        f"""
-            <html><body>
-                <title>cauta_subsir</title>
-                <h1>cauta_subsir</h1>
-                <div>{len(s)}</div>
-            </body></html>
-        """
-    )
+    return render(request, "aplicatie_magazin/diverse/cauta_subsir.html", {"response": len(s)})
 
 def afisare_categorii(request):
 
@@ -449,3 +347,12 @@ def afisare(request):
 def redirectionare(request):
     messages.success(request, "Ai fost redirectionat!")
     return redirect('index') #home
+
+def produse(request):
+    return render(request, 'aplicatie_magazin/in_lucru.html')
+
+def contact(request):
+    return render(request, 'aplicatie_magazin/in_lucru.html')
+
+def cos_virtual(request):
+    return render(request, 'aplicatie_magazin/in_lucru.html')

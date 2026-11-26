@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{% block title %}Pagina mea{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'aplicatie_magazin/css/nav.css' %}">
+</head>
+
+<body>
+    <header id="top">
+        <h1>{% block title_header %}Site-ul meu{% endblock %}</h1>
+        {% include "aplicatie_magazin/meniu.html" %}
+    </header>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p><b>Nume firmă:</b> {{date_firma.numele_firmei}}</p>
+        <p><b>Anul înființării:</b> {{date_firma.anul_infiintarii}}</p>
+        <p><b>Număr de telefon:</b> {{date_firma.numarul_de_telefon}}</p>
+        <p><b>Adresa sediului principal:</b> {{date_firma.adresa_sediului_principal}}</p>
+        <p><b>Copyright:</b> {{date_firma.copyright}}</p>
+        <p><b>Adresă de e-mail:</b> {{date_firma.adresa_email_aplicatie}}</p>
+    </footer>
+</body>
+
+</html>

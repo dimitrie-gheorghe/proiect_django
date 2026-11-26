@@ -1,0 +1,21 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% block title %}Pagină accesare{% endblock %}
+
+{% block title_header %}Pagină accesare{% endblock %}
+
+{% block content %}
+
+{% if eroare%}
+    <p>EROARE: nu există accesarea cu id-ul {{id}}</p>
+{% else %}
+    <p>Informații despre accesarea cu id-ul {{id}}</p>
+    <ul>
+        <li>id: {{acc.get_id}}</li>
+        <li>url: {{acc.string_url}}</li>
+        <li>pg: {{acc.pagina}}</li>
+        <li>data: {{acc.calculeaza_data}}</li>
+    </ul>
+{% endif %}
+
+{% endblock %}

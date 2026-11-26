@@ -34,8 +34,8 @@ class MiddlewareNou:
            
             # Modificăm conținutul raspunsului generat din views
             new_content = content.replace(
-                '</body>',
-                f'<div>Continut suplimentar{request.ip}</div></body>'
+                '</footer>',
+                f'<div>Continut suplimentar (ip utilizator): {request.ip}</div></footer>'
             )
            
             # Suprascriem conținutul răspunsului (in obiectul response)

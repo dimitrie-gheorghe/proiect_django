@@ -1,0 +1,74 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% block title %}log{% endblock %}
+
+{% block title_header %}log{% endblock %}
+
+{% block content %}
+<h1>log</h1>
+<div>
+    <ul>
+        {% for acc in accesari_afisate %}
+            <li>{{ acc.get_id }}. {{ acc.string_url }}</li>
+        {% endfor %}
+    </ul>
+</div>
+<p>{{eroare}}<p>
+
+<div>numarul de accesari de cand a fost pornit serverul(in sesiunea curenta): {{nr_accesari}}</div>
+
+{% if detalii %}
+    <div>
+        <ul>
+            {% for acc in accesari_afisate %}
+                <li>{{ acc.calculeaza_data }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<div>
+    <h2>Parametri</h2>
+    <ul>
+        <li>nr parametri: {{nr_parametri}}</li>
+        <li>nume parametri: {{nume_parametri}}</li>
+    </ul>
+</div>
+{% if tabel %}
+    <div>
+        <table>
+            <tr>
+                {% for p in table_param %}
+                    <th>{{p}}</th>
+                {% endfor %}
+            </tr>
+            {% for acc in accesari_afisate %}
+                <tr>
+                    {% for p in table_param %}
+                        <td>
+                            {% if p == "id" %}
+                                {{acc.get_id}}
+                            {% elif p == "url" %}
+                                {{acc.string_url}}
+                            {% elif p == "pg" %}
+                                {{acc.pagina}}
+                            {% elif p == "data" %}
+                                {{acc.calculeaza_data}}
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endif %}
+
+<div>
+    <h2>Pagina accesată cel mai mult și pagina accesată cel mai puțin</h2>
+    <p>Paginile care nu au fost accesate deloc nu se iau în calcul</p>
+    <ul>
+        <li>Pagina accesată cel mai puțin: {{pagina_accesata_cel_mai_putin}}</li>
+        <li>Pagina accesată cel mai mult: {{pagina_accesata_cel_mai_mult}}</li>
+    </ul>
+</div>
+{% endblock %}

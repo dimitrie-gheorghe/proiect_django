@@ -1,0 +1,16 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% block title %}Afișează liste{% endblock %}
+
+{% block title_header %}Afișează liste{% endblock %}
+
+{% block content %}
+{% for elem in lista %}
+    <p>{elem[0]}:</p>
+    <ul>
+        {% for val in elem[1] %}
+            <li>{val}</li>
+        {% endfor %}
+    </ul>
+{% endfor %}
+{% endblock %}

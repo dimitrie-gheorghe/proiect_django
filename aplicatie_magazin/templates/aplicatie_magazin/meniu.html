@@ -1,0 +1,38 @@
+<nav>
+    <label for="check" class="icon">&#9776;</label>
+    <input type="checkbox" id="check">
+
+    <ul class="meniu">
+        <li>
+            {% url 'index' as principal %}
+            <a href="{{principal}}#top">Pagina principală</a>
+            <ul class="submeniu">
+                <li><a href="{{principal}}#1">1</a></li>
+                <li><a href="{{principal}}#2">2</a></li>
+                <li><a href="{{principal}}#3">3</a></li>
+                <li><a href="{{principal}}#orarul_de_lucru">orarul de lucru</a></li>
+                <li><a href="{{principal}}#promotiile_curente">promoțiile curente</a></li>
+            </ul>
+        </li>
+        <li>
+            {% url 'despre' as despre %}
+            <a href="{{despre}}#top">Despre</a>
+            <ul class="submeniu">
+                <li><a href="{{despre}}#1">1</a></li>
+                <li><a href="{{despre}}#2">2</a></li>
+            </ul>
+        </li>
+        <li>
+            <a href="{% url 'istoric' %}#top">Istoric</a>
+        </li>
+        <li>
+            <a href="{% url 'produse' %}#top">Produse</a>
+        </li>
+        <li>
+            <a href="{% url 'contact' %}#top">Contact</a>
+        </li>
+        <li>
+            <a href="{% url 'cos_virtual' %}#top">Coș virtual</a>
+        </li>
+    </ul>
+</nav>
