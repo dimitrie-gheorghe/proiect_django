@@ -1,11 +1,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap');
 
 nav {
-    background-color: lightgray;
+    background-color: rgb(250, 250, 250);
     padding: 20px;
     position: sticky;
     top: 0;
     z-index: 100;
+    border-radius: 10px;
+    border: 1px solid black;
 }
 
 nav ul {
@@ -22,9 +24,8 @@ nav a {
 }
 
 nav a:hover {
-    color: lightgray;
+    color: rgb(250, 250, 250);
     background-color: black;
-    font-size: 1.12em;
 }
 
 nav>ul.meniu {
@@ -42,6 +43,7 @@ nav>ul.meniu>li {
     background-color: lightcyan;
     border-radius: 10px;
     flex-basis: auto;
+    border: 1px solid black;
 }
 
 nav ul.submeniu {
@@ -59,11 +61,7 @@ nav ul.submeniu>li {
     background-color: lightcyan;
     border-radius: 10px;
     border-top: 1px solid white;
-}
-
-.icon,
-#check {
-    display: none;
+    border: 1px solid black;
 }
 
 * {
@@ -137,10 +135,10 @@ body {
 
 section {
     padding: 15px;
-    background-color: lightgray;
+    background-color: rgb(250, 250, 250);
     color: black;
-    border-radius: 20px;
-    border: 2px solid black;
+    border-radius: 10px;
+    border: 1px solid black;
 
 }
 
@@ -150,9 +148,9 @@ h1 {
 }
 
 footer {
-    background-color: lightgray;
+    background-color: rgb(250, 250, 250);
     padding: 25px;
-    border-top: 3px solid cyan;
+    border-top: 3px solid black;
     text-align: center;
     color: black;
     font-family: 'Courier New', Courier, monospace;
