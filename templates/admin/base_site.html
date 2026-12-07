@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+
+{% load static %}
+
+{% block branding %}
+<img src="{% static 'admin/imagini/admin_header.png' %}" alt="admin_header">
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+
+<style>
+    :root {
+        --primary: rgb(192, 255, 205);
+        --secondary: rgb(0, 101, 3);
+        --primary-fg: #ffffff;
+        --body-bg: #c6fde2;
+        --breadcrumbs-bg: #00ab4a;
+        --selected-row: #00ff6ee2;
+    }
+</style>
+{% endblock %}

@@ -20,8 +20,8 @@ class Categorie(models.Model):
             'max_length': "Numele este prea lung (maxim 50 caractere)."
         }
     )
-    descriere = models.TextField(null=True)
-    culoare = models.CharField(max_length=100, null=True, help_text='o culoare reprezentativa care va fi folosita in stilizare')
+    descriere = models.TextField(null=True, blank=True)
+    culoare = models.CharField(max_length=100, null=True, blank=True, help_text='o culoare reprezentativa care va fi folosita in stilizare')
     sigla = models.ImageField(upload_to='aplicatie_magazin/sigle/', help_text='o imagine reprezentativa pentru fiecare categorie')
     data_creare = models.DateTimeField(auto_now_add=True)
    
@@ -47,7 +47,7 @@ class Brand(models.Model):
             'max_length': "Numele este prea lung (maxim 50 caractere)."
         }
     )
-    descriere = models.TextField(null=True)
+    descriere = models.TextField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.nume}: {self.descriere}"
@@ -72,7 +72,7 @@ class CompaniePartenera(models.Model):
             'max_length': "Numele este prea lung (maxim 200 caractere)."
         }
     )
-    email = models.EmailField(null=True)
+    email = models.EmailField(null=True, blank=True)
     numere_telefon = ArrayField(
         models.CharField(max_length=15),
         default=list,
@@ -135,7 +135,7 @@ class Produs(models.Model):
     )
     pret = models.FloatField(default=None)
     companie_furnizatoare = models.ForeignKey(CompaniePartenera, on_delete=models.CASCADE)
-    descriere = models.TextField(null=True)
+    descriere = models.TextField(null=True, blank=True)
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE)
 
     class EficientaChoices(models.TextChoices):
