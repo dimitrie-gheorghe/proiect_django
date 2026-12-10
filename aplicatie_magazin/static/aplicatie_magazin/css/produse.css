@@ -1,0 +1,30 @@
+.produs {
+    background: lightcyan;
+    padding: 10px;
+    border: 1px solid black;
+    border-radius: 10px;
+    max-width: fit-content;
+}
+
+.img_produs {
+    border: 1px solid black;
+    border-radius: 10px;
+    max-height: 200px;
+    max-width: 200px;
+    height: auto;
+    width: auto;
+}
+
+.img_categorie {
+     border: 1px solid black;
+     max-height: 50px;
+     max-width: 50px;
+     height: auto;
+     width: auto;
+ }
+
+.butonas {
+    border: 1px solid black;
+    border-radius: 5px;
+    background: white;
+}

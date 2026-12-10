@@ -31,5 +31,16 @@
         <li>
             <a href="{% url 'cos_virtual' %}#top">Coș virtual</a>
         </li>
+        <li>
+            {% url 'categorii' as categorii_url %}
+            Categorii
+            <ul class="submeniu">
+                {% for nume_categorie in categorii_meniu %}
+                <li>
+                    <a href="{% url 'categorii' nume=nume_categorie %}">{{ nume_categorie }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </li>
     </ul>
 </nav>

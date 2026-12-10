@@ -1,0 +1,62 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% load static %}
+
+{% block title %}Pagina produs{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'aplicatie_magazin/css/produse.css' %}">
+{% endblock %}
+
+{% block title_header %}{{ produs.nume }}{% endblock %}
+
+{% block content %}
+<section>
+    <h1>{{ produs.nume }}</h1>
+    <div class="produs">
+        {% if produs.imagine and produs.imagine.name %}
+        <img class="img_produs" src="{{ produs.imagine.url }}" alt="{{ produs.nume }}">
+        {% else %}
+        <img class="img_produs" src="{% static 'aplicatie_magazin/imagini/imagine_indisponibila.png' %}"
+            alt="imagine_indisponibila">
+        {% endif %}
+        
+        <p>
+            <b>Categorii: </b>
+            {% for categorie in categorii %}
+                {{ categorie.nume }},
+            {% endfor %}
+        </p>
+        <p><b>Nume: </b>{{ produs.nume }}</p>
+        <p><b>Preț (lei): </b>{{ produs.pret }}</p>
+        <p><b>Companie furnizatoare: </b>{{ produs.companie_furnizatoare.nume }}</p>
+        <p><b>Descriere (lei): </b>{{ produs.descriere }}</p>
+        <p><b>Brand: </b>{{ produs.brand.nume }}</p>
+        <p><b>Eficiență: </b>{{ produs.eficienta }}</p>
+        <p><b>În stoc: </b>
+            {% if produs.in_stoc %}
+                DA
+            {% else %}
+                NU
+            {% endif %}
+        </p>
+    </div>
+</section>
+<section>
+    <h1>Produse din aceeași categorie</h1>
+    {% for produs in produse_aceeasi_categorie %}
+    <div class="produs">
+        <p><a href="{{ produs.get_absolute_url }}"><b>Nume: </b>{{ produs.nume }}</a></p>
+        <p><a href="{{ produs.get_absolute_url }}">
+            {% if produs.imagine and produs.imagine.name %}
+            <img class="img_produs" src="{{ produs.imagine.url }}" alt="{{ produs.nume }}">
+            {% else %}
+            <img class="img_produs" src="{% static 'aplicatie_magazin/imagini/imagine_indisponibila.png' %}"
+                alt="imagine_indisponibila">
+            {% endif %}
+        </a></p>
+        <p><a href="{{ produs.get_absolute_url }}"><b>Preț (lei): </b>{{ produs.pret }}</a></p>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

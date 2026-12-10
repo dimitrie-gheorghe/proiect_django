@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.postgres.fields import ArrayField
-from django.utils import timezone
+from django.urls import reverse
 
 class Categorie(models.Model):
     class Meta:
@@ -21,7 +21,24 @@ class Categorie(models.Model):
         }
     )
     descriere = models.TextField(null=True, blank=True)
-    culoare = models.CharField(max_length=100, null=True, blank=True, help_text='o culoare reprezentativa care va fi folosita in stilizare')
+    class CuloareChoices(models.TextChoices):
+            OPT1 = 'red', 'culoare red'
+            OPT2 = 'green', 'culoare green'
+            OPT3 = 'blue', 'culoare blue'
+            OPT4 = 'pink', 'culoare pink'
+            OPT5 = 'gray', 'culoare gray'
+            OPT6 = 'orange', 'culoare orange'
+            OPT7 = 'yellow', 'culoare yellow'
+            OPT8 = 'lightblue', 'culoare lightblue'
+            OPT9 = 'lightgreen', 'culoare lightgreen'
+            OPT10 = 'darkblue', 'culoare darkblue'
+    
+    culoare = models.CharField(
+        max_length=15,
+        choices=CuloareChoices.choices,
+        default=CuloareChoices.OPT1,
+        help_text='o culoare reprezentativa care va fi folosita in stilizare',
+    )
     sigla = models.ImageField(upload_to='aplicatie_magazin/sigle/', help_text='o imagine reprezentativa pentru fiecare categorie')
     data_creare = models.DateTimeField(auto_now_add=True)
    
@@ -112,7 +129,7 @@ class Produs(models.Model):
         ordering = ['nume']
         verbose_name_plural = "Produse"
         indexes = [
-            models.Index(fields=['nume', 'pret', 'eficienta', 'in_stoc'], name='nume_pret_ef_stoc_idx'),
+            models.Index(fields=['nume', 'pret', 'eficienta', 'stoc'], name='nume_pret_ef_stoc_idx'),
         ]
         constraints = [
             models.CheckConstraint(
@@ -121,7 +138,6 @@ class Produs(models.Model):
                 violation_error_message="Pretul nu poate fi sub 50 de lei!"
             )
         ]
-
 
     categorii = models.ManyToManyField(Categorie, related_name='produse')
 
@@ -154,7 +170,22 @@ class Produs(models.Model):
         help_text='A este eficienta cea mai mare, G este eficienta cea mai mica'
     )
 
-    in_stoc = models.BooleanField(default=False, help_text='True daca produsul este in stoc, False daca nu este')
+    stoc = models.PositiveIntegerField(default=0, null=True, blank=True)
+    taguri = ArrayField(
+        models.CharField(max_length=50),
+        default=list,
+        blank=True,
+    )
+
+    imagine = models.ImageField(
+        upload_to='aplicatie_magazin/imagini_produse/',
+        help_text='o imagine reprezentativa pentru fiecare produs',
+        null=True,
+        blank=True
+    )
 
     def __str__(self):
         return f"{self.nume}: {self.descriere}"
+
+    def get_absolute_url(self):
+        return reverse("pagina_produs", kwargs={"pk": self.pk})

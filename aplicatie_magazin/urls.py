@@ -5,7 +5,12 @@ urlpatterns = [
     path("", views.index, name="index"),
     path("despre", views.despre, name="despre"),
     path("istoric", views.istoric, name="istoric"),
+
     path("produse", views.produse, name="produse"),
+    path("pagina_produs/<int:pk>/", views.pagina_produs, name="pagina_produs"),
+
+    path("categorii/<str:nume>/", views.categorii, name="categorii"),
+
     path("contact", views.contact, name="contact"),
     path("cos_virtual", views.cos_virtual, name="cos_virtual"),
 

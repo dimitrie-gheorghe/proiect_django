@@ -1,3 +1,4 @@
+import random
 from django.shortcuts import render
 from django.http import HttpResponse
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
@@ -5,8 +6,12 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.core.mail import send_mail
 from django.contrib.auth.models import User, Permission
+from django.conf import settings
 import datetime as dt
 import locale
+
+from aplicatie_magazin.models import Produs
+
 
 from .models import Categorie
 
@@ -348,8 +353,145 @@ def redirectionare(request):
     messages.success(request, "Ai fost redirectionat!")
     return redirect('index') #home
 
+def taguri(request, p):
+    sortare = request.GET.get('sort')
+    coloana = request.GET.get('col', 'pret')
+    taguri_active = request.GET.getlist('tag')
+
+    total_produse = p.count()
+
+    if sortare == 'a':
+        p = p.order_by(coloana)
+    elif sortare == 'd':
+        p = p.order_by(f'-{coloana}')
+
+    toate_tagurile = set()
+    for obj in p:
+        toate_tagurile.update(obj.taguri)
+
+    params = request.GET.copy()
+    params.pop("pagina", None)
+
+    taguri_active_url = []
+    for tag in taguri_active:
+        pr = params.copy()
+        pr.setlist("tag", [t for t in taguri_active if t != tag])
+        qs = pr.urlencode()
+        taguri_active_url.append({
+            "text": tag,
+            "url": f"?{qs}" if qs else request.path,
+        })
+
+    toate_tagurile_url = []
+    for tag in toate_tagurile:
+        pr = params.copy()
+        updated_tags = taguri_active if tag in taguri_active else taguri_active + [tag]
+        pr.setlist("tag", updated_tags)
+        toate_tagurile_url.append({
+            "text": tag,
+            "url": f"?{pr.urlencode()}",
+        })
+
+    if taguri_active:
+        p = p.filter(taguri__contains=taguri_active)
+
+    ##### paginare
+    nrPagina = request.GET.get("pagina", 1)
+    paginator = Paginator(p, settings.PROD_PER_PAG)
+    mesajEroare = None
+
+    prev_url = None
+    next_url = None
+    k = None
+    k_plus_n = None
+
+    try:
+        obPagina = paginator.page(nrPagina)
+    except EmptyPage:
+        obPagina = None
+        mesajEroare = "Nu mai sunt produse"
+    except PageNotAnInteger:
+        obPagina = None
+        mesajEroare = "PageNotAnInteger"
+
+    if obPagina is not None:
+            parametri = request.GET.copy()
+            if obPagina.has_previous():
+                prev_params = parametri.copy()
+                prev_params["pagina"] = obPagina.previous_page_number()
+                prev_url = f"?{prev_params.urlencode()}"
+    
+            if obPagina.has_next():
+                next_params = parametri.copy()
+                next_params["pagina"] = obPagina.next_page_number()
+                next_url = f"?{next_params.urlencode()}"
+    
+            k = (obPagina.number - 1) * settings.PROD_PER_PAG + 1
+            k_plus_n = min(obPagina.number * settings.PROD_PER_PAG, total_produse)
+
+    return {
+        'STOC_MIN': settings.STOC_MIN,
+        'toate_tagurile': toate_tagurile_url,
+        'taguri_active': taguri_active_url,
+
+        'pagina': obPagina,
+        'eroare': mesajEroare,
+        'prev_url': prev_url,
+        'next_url': next_url,
+
+        'k': k,
+        'k_plus_n': k_plus_n,
+        'total_produse': total_produse,
+    }
+
 def produse(request):
-    return render(request, 'aplicatie_magazin/in_lucru.html')
+
+    p = Produs.objects.select_related('brand').prefetch_related('categorii')
+    date_comune = taguri(request, p)
+
+    return render(
+        request, 'aplicatie_magazin/produse.html',
+        date_comune
+    )
+
+def categorii(request, nume):
+
+    categorie = Categorie.objects.get(nume__iexact=nume)
+    p = Produs.objects.filter(categorii__nume__iexact=nume)
+
+    date_comune = taguri(request, p)
+
+    return render(
+        request, 'aplicatie_magazin/produse.html',
+        date_comune | {
+            'cat': categorie,
+        }
+    )
+
+def pagina_produs(request, pk):
+    try:
+        p = Produs.objects.get(id=pk)
+        categorii = p.categorii.all()
+        IDS = list(
+            Produs.objects.filter(categorii__in=categorii)
+            .exclude(id=p.id)
+            .values_list("pk", flat=True)
+            .distinct()
+        )
+        sampled_ids = random.sample(IDS, k=min(settings.K, len(IDS)))
+        produse_aceeasi_categorie = Produs.objects.filter(pk__in=sampled_ids)
+
+    except Produs.DoesNotExist:
+        return render(request, 'aplicatie_magazin/produs_inexistent.html', {'id': pk})
+
+    return render(
+        request, 'aplicatie_magazin/pagina_produs.html',
+        {
+            'produs': p,
+            'categorii': categorii,
+            'produse_aceeasi_categorie': produse_aceeasi_categorie,
+        }
+    )
 
 def contact(request):
     return render(request, 'aplicatie_magazin/in_lucru.html')

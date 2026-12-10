@@ -13,12 +13,19 @@ from django.contrib.messages import constants as message_constants
 from pathlib import Path
 import os
 
+# Se vor selecta în mod aleator K produse (din aceeași categorie cu a produsului curent).
+K = 3
+# Veți pune în setări o variabilă numită STOC_MIN sub care considerăm că produsul e în stoc limitat.
+STOC_MIN = 5
+# puneți în setări această constantă (PROD_PER_PAG)
+PROD_PER_PAG = 5
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 #pentru modele
-MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Quick-start development settings - unsuitable for production
@@ -83,7 +90,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'aplicatie_magazin.ctx_processors.procesare'
+                'aplicatie_magazin.ctx_processors.procesare',
+                'aplicatie_magazin.ctx_processors.procesare_categorii',
             ],
         },
     },

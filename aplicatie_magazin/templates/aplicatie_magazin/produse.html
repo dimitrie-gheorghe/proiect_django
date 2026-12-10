@@ -1,0 +1,85 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% load static %}
+
+{% block title %}Produse{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'aplicatie_magazin/css/produse.css' %}">
+{% endblock %}
+
+{% block title_header %}Produse{% endblock %}
+
+{% block content %}
+
+{% if taguri_active or toate_tagurile %}
+    <div>
+        <h1>Taguri active</h1>
+        {% for tag in taguri_active %}
+            <a class="butonas" href="{{ tag.url }}">{{ tag.text }} x</a>
+        {% endfor %}
+        <h1>Toate tagurile</h1>
+        {% for tag in toate_tagurile %}
+            <a class="butonas" href="{{ tag.url }}">{{ tag.text }}</a>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if cat %}
+<div>
+    <h1>Descriere categorie</h1>
+    <p>{{ cat.descriere }}</p>
+    <img class="img_categorie" src="{{ cat.sigla.url }}" alt="{{ cat.nume }}">
+
+</div>
+{% endif %}
+
+<div>
+    <h1>Produse</h1>
+    <span>
+        Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}.
+        <p>Se afișează produsele între {{ k }} și {{ k_plus_n }} din totalul de {{ total_produse }} produse</p>
+    </span>
+    {% for produs in pagina.object_list %}
+        <div class="produs">
+
+            {% if produs.imagine and produs.imagine.name %}
+            <img class="img_produs" src="{{ produs.imagine.url }}" alt="{{ produs.nume }}">
+            {% else %}
+            <img class="img_produs" src="{% static 'aplicatie_magazin/imagini/imagine_indisponibila.png' %}"
+                alt="imagine_indisponibila">
+            {% endif %}
+            <br>
+            <a href="{{ produs.get_absolute_url }}">{{ produs.nume }}</a>
+            <p><b>Brand: </b>{{ produs.brand.nume }}</p>
+            <p><b>Categorii: </b>
+                {% for categorie in produs.categorii.all %}
+                    <a href="{% url 'categorii' nume=categorie.nume %}">
+                        <img class="img_categorie" src="{{ categorie.sigla.url }}" alt="{{ categorie.nume }}">
+                        <b style='background-color: contrast-color({{ categorie.culoare }}); color: {{ categorie.culoare }};'>{{ categorie.nume }},</b>
+                    <a>
+                {% endfor %}
+            </p>
+            <p><b>Preț (lei): </b>{{ produs.pret }}</p>
+
+            {% if produs.stoc < STOC_MIN %}
+                <p style='background-color: red; color: white;'>INDISPONIBIL</p>
+            {% else %}
+                <p style='background-color: lightgreen;'>ÎN STOC</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+    <span>
+        {% if pagina.has_previous and prev_url %}
+        <a href="{{ prev_url }}">« Anterior</a>
+        {% endif %}
+
+        Pagina {{ pagina.number }} din {{ pagina.paginator.num_pages }}.
+
+        {% if pagina.has_next and next_url %}
+        <a href="{{ next_url }}">Următor »</a>
+        {% endif %}
+    </span>
+</div>
+{% endblock %}
