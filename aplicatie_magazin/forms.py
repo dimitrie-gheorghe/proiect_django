@@ -16,8 +16,20 @@ def valideaza_fara_cuvinte_interzise(text):
 
 class ProdusForm(forms.ModelForm):
 
-    pret_cumparare = forms.FloatField(required=True, help_text='Prețul cu care a fost cumpărat produsul')
-    procentaj_adaugat = forms.IntegerField(required=True, help_text='Procentul cu care se mărește prețul de cumpărare')
+    pret_cumparare = forms.FloatField(
+        required=True, help_text='Prețul cu care a fost cumpărat produsul',
+        error_messages={
+            'required': 'Te rugăm să introduci prețul de cumpărare.',
+            'invalid': 'Introduceți un număr valid pentru prețul de cumpărare.',
+        },
+    )
+    procentaj_adaugat = forms.IntegerField(
+        required=True, help_text='Procentul cu care se mărește prețul de cumpărare',
+        error_messages={
+            'required': 'Te rugăm să introduci procentajul adăugat.',
+            'invalid': 'Introduceți un număr întreg valid pentru procentaj.',
+        },
+    )
 
     nume = forms.CharField(
         max_length=50,
@@ -40,7 +52,7 @@ class ProdusForm(forms.ModelForm):
 
     class Meta:
         model = Produs
-        fields = ['nume', 'descriere', 'pret_cumparare', 'procentaj_adaugat', 'companie_furnizatoare', 'brand', 'eficienta', 'stoc', 'imagine',]
+        fields = ['nume', 'descriere', 'pret_cumparare', 'procentaj_adaugat', 'companie_furnizatoare', 'brand', 'eficienta', 'stoc', 'imagine', 'taguri']
         labels = {
             'nume': 'Numele produsului',
             'descriere': 'Descrierea produsului',
