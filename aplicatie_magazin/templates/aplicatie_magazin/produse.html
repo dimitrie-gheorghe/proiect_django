@@ -25,11 +25,11 @@
     </div>
 {% endif %}
 
-<form method="post">
+{% comment %} <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">Trimite</button>
-</form>
+</form> {% endcomment %}
 
 {% if cat %}
 <div>

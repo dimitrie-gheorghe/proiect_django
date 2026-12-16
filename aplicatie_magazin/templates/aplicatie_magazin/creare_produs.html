@@ -1,0 +1,21 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% load static %}
+
+{% block title %}Adaugare Produs{% endblock %}
+
+{% comment %} {% block extra_css %}
+<link rel="stylesheet" href="{% static 'aplicatie_magazin/css/produse.css' %}">
+{% endblock %} {% endcomment %}
+
+{% block title_header %}Adaugare Produs{% endblock %}
+
+{% block content %}
+<div>
+    <form method="post" action="{% url 'creare_produs' %}" enctype="multipart/form-data>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Adaugă Produs</button>
+    </form>
+</div>
+{% endblock %}

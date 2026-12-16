@@ -16,6 +16,8 @@ urlpatterns = [
 
     path("interzis", views.interzis, name="interzis"),
 
+    path("creare_produs", views.creare_produs, name="creare_produs"),
+
     path("pag1", views.pag1, name="f"),
     path("pag2", views.pag2, name="g"),
     path("info", views.info, name="info"),

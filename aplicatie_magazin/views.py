@@ -11,6 +11,7 @@ import datetime as dt
 import locale
 
 from aplicatie_magazin.models import Produs, Categorie
+from .forms import ProdusForm
 
 locale.setlocale(locale.LC_ALL, 'ro_RO.UTF-8')
 
@@ -567,3 +568,17 @@ def interzis(request):
             'N_MAX_403': settings.N_MAX_403,
         }
     )
+
+def creare_produs(request):
+    if request.method == 'POST':
+        form = ProdusForm(request.POST, request.FILES)
+        if form.is_valid():
+            produs = form.save(commit=False)
+            pret_cumparare = form.cleaned_data['pret_cumparare']
+            procentaj_adaugat = form.cleaned_data['procentaj_adaugat']
+            produs.pret = pret_cumparare + pret_cumparare * (procentaj_adaugat / 100)
+            produs.save()
+            return redirect('produse')  
+    else:
+        form = ProdusForm()
+    return render(request, 'aplicatie_magazin/creare_produs.html', {'form': form})
