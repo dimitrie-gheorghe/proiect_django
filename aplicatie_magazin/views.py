@@ -1,6 +1,7 @@
 import random
+import logging
 from django.shortcuts import render, redirect
-from django.http import HttpResponseForbidden, HttpResponse
+from django.http import Http404, HttpResponseForbidden, HttpResponse
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
 from django.core.mail import send_mail
@@ -12,6 +13,8 @@ import locale
 from aplicatie_magazin.models import Produs, Categorie
 
 locale.setlocale(locale.LC_ALL, 'ro_RO.UTF-8')
+
+logger = logging.getLogger('django')
 
 accesari = []
 def actualizeaza_accesari(request):
@@ -345,9 +348,12 @@ def taguri(request, p):
     if sortare == 'a':
         p = p.order_by(coloana)
         messages.debug(request, f"Sortare realizată ascendent după coloana {coloana}")
+        logger.debug(f"Sortare realizată ascendent după coloana {coloana}")
     elif sortare == 'd':
         p = p.order_by(f'-{coloana}')
         messages.debug(request, f"Sortare realizată descendent după coloana {coloana}")
+        logger.debug(f"Sortare realizată descendent după coloana {coloana}")
+
 
     toate_tagurile = set()
     for obj in p:
@@ -380,11 +386,21 @@ def taguri(request, p):
         p = p.filter(taguri__contains=taguri_active)
         if p.count() == 0:
             messages.warning(request, "WARNING: nu există produse care îndeplinesc condițiile")
+            logger.warning("nu există produse care îndeplinesc condițiile")
 
 
     # paginare
     nrPagina = request.GET.get("pagina", 1)
-    paginator = Paginator(p, settings.PROD_PER_PAG)
+    try:
+        per_pag = int(settings.PROD_PER_PAG)
+        if per_pag <= 0:
+            raise ValueError("PROD_PER_PAG nu poate fi negativ!")
+    except (AttributeError, TypeError, ValueError):
+        logger.critical("settings.PROD_PER_PAG este invalid sau inexistent")
+        per_pag = 5
+
+    paginator = Paginator(p, per_pag)
+
     mesajEroare = None
 
     prev_url = None
@@ -395,16 +411,19 @@ def taguri(request, p):
     try:
         obPagina = paginator.page(nrPagina)
         messages.info(request, f"INFO: te afli la pagina {nrPagina} ")
+        logger.info(f"INFO: te afli la pagina {nrPagina} ")
         if sortare in ("a", "d") or taguri_active:
             messages.success(request, "Filtrarea și/sau sortarea produselor a fost aplicată cu succes.")
     except EmptyPage:
         obPagina = None
         mesajEroare = "Nu mai sunt produse"
         messages.error(request, mesajEroare)
+        logger.error(mesajEroare)
     except PageNotAnInteger:
         obPagina = None
         mesajEroare = "PageNotAnInteger"
         messages.error(request, mesajEroare)
+        logger.error(mesajEroare)
 
     if obPagina is not None:
             parametri = request.GET.copy()
@@ -448,7 +467,12 @@ def produse(request):
 
 def categorii(request, nume):
 
-    categorie = Categorie.objects.get(nume__iexact=nume)
+    try:
+        categorie = Categorie.objects.get(nume__iexact=nume)
+    except Categorie.DoesNotExist:
+        logger.critical("Categorie inexistentă")
+        raise Http404("Categoria nu există")
+    
     p = Produs.objects.filter(categorii__nume__iexact=nume)
 
     date_comune = taguri(request, p)
@@ -470,18 +494,33 @@ def pagina_produs(request, pk):
             .values_list("pk", flat=True)
             .distinct()
         )
-        sampled_ids = random.sample(IDS, k=min(settings.K, len(IDS)))
+
+        try:
+            k = int(settings.K)
+            if k < 0:
+                raise ValueError("K nu poate fi negativ!")
+        except (AttributeError, TypeError, ValueError):
+            logger.critical("settings.K este invalid sau inexistent")
+            k = 0
+
+        sampled_ids = random.sample(IDS, k=min(k, len(IDS)))
+
         if len(IDS) < settings.K:
-            messages.warning(request, "WARNING: există mai puțin de {settings.K} produse din aceeași categorie")
+            messages.warning(request, f"WARNING: există mai puțin de {settings.K} produse din aceeași categorie")
+            logger.warning(f"există mai puțin de {settings.K} produse din aceeași categorie")
+
 
         produse_aceeasi_categorie = Produs.objects.filter(pk__in=sampled_ids)
 
         messages.info(request, f"INFO Te afli pe pagina produsului cu id-ul {pk}")
+        logger.info(f"INFO Te afli pe pagina produsului cu id-ul {pk}")
+
         messages.debug(request, f"DEBUG Există {len(produse_aceeasi_categorie)} (de) produs(e) din aceeași categorie.")
         messages.success(request, f"SUCCES Pagina produsului cu id-ul {pk} a fost accesată cu succes! :D ")
 
     except Produs.DoesNotExist:
         messages.error(request, "Produs inexistent")
+        logger.error('Produs inexistent.')
         return render(request, 'aplicatie_magazin/produs_inexistent.html', {'id': pk})
 
     return render(

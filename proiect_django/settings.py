@@ -177,6 +177,94 @@ EMAIL_HOST_USER = 'electrocasnicedjango@gmail.com'
 EMAIL_HOST_PASSWORD = 'fttdqbtkdwdcilys' #fttd qbtk dwdc ilys
 DEFAULT_FROM_EMAIL = 'Da-Boss <electrocasnicedjango@gmail.com>'
 
+#laboratorul 7 task 4 (logging)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {
+        'only_debug': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda r: r.levelname == 'DEBUG',
+        },
+        'only_info': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda r: r.levelname == 'INFO',
+        },
+        'only_warning': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda r: r.levelname == 'WARNING',
+        },
+        'only_error': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda r: r.levelname == 'ERROR',
+        },
+        'only_critical': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda r: r.levelname == 'CRITICAL',
+        },
+    },
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {message} {funcName} {lineno} {process}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'WARNING',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+        'file_debug': {
+            'level': 'DEBUG',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs/debug.log',
+            'filters': ['only_debug'],
+            'formatter': 'verbose',
+        },
+        'file_info': {
+            'level': 'INFO',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs/info.log',
+            'filters': ['only_info'],
+            'formatter': 'verbose',
+        },
+        'file_warning': {
+            'level': 'WARNING',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs/warning.log',
+            'filters': ['only_warning'],
+            'formatter': 'verbose',
+        },
+        'file_error': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs/error.log',
+            'filters': ['only_error'],
+            'formatter': 'verbose',
+        },
+        'file_critical': {
+            'level': 'CRITICAL',
+            'class': 'logging.FileHandler',
+            'filename': BASE_DIR / 'logs/critical.log',
+            'filters': ['only_critical'],
+            'formatter': 'verbose',
+        },
+    },
+    'loggers': {
+        'django': { # 'aplicatie_magazin' pentru că debug.log se umple foarte repede din cauza lui django
+            'handlers': ['console', 'file_debug', 'file_info', 'file_warning', 'file_error', 'file_critical'],
+            'level': 'DEBUG',
+            'propagate': True,
+        },
+    },
+}
+
+
 #laboratorul 5
 MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
 
