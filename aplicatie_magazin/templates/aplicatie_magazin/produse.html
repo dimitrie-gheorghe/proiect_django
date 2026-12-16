@@ -25,6 +25,12 @@
     </div>
 {% endif %}
 
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Trimite</button>
+</form>
+
 {% if cat %}
 <div>
     <h1>Descriere categorie</h1>

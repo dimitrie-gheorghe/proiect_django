@@ -1,0 +1,28 @@
+{% extends "aplicatie_magazin/baza.html" %}
+
+{% load static %}
+
+{% block title %}EROARE 403: nu este permis accesul la resursa curentă.{% endblock %}
+
+{% block title_header %}EROARE 403: nu este permis accesul la resursa curentă.{% endblock %}
+
+{% block content %}
+<h1>
+    {% if titlu %}
+        {{ titlu }}
+    {% else %}
+        Eroare 403
+    {% endif %}
+</h1>
+<p>
+    {% if user.is_authenticated %}
+        Salut, {{ user.get_username }}
+    {% else %}
+        Salut preastimate anonim
+    {% endif %}
+</p>
+{% if nr_403 > N_MAX_403 %}
+    <p style="color: red;">ATENȚIONARE: S-a ajuns pe o pagină 403 de <b>{{ nr_403 }}</b> ori, mai mult decât numărul maxim <b>{{ N_MAX_403 }}</b></p>
+{% endif %}
+<p>mesaj personalizat: {{ mesaj_personalizat }}</p>
+{% endblock %}

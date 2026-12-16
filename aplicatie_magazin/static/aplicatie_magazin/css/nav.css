@@ -1,5 +1,47 @@
 @import url('https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap');
 
+/* stilizarea mesajelor */
+.debug {
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: cyan;
+    border-radius: 10px;
+    border: 1px solid black;
+}
+.info {
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: orange;
+    border-radius: 10px;
+    border: 1px solid black;
+}
+.success {
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: greenyellow;
+    border-radius: 10px;
+    border: 1px solid black;
+}
+.warning {
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: yellow;
+    border-radius: 10px;
+    border: 1px solid black;
+}
+.fail {
+    height: 3em;
+    line-height: 3em;
+    text-align: center;
+    background-color: red;
+    border-radius: 10px;
+    border: 1px solid black;
+}
+
 main {
     padding: 20px;
 }

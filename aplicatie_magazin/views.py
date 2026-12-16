@@ -1,19 +1,15 @@
 import random
-from django.shortcuts import render
-from django.http import HttpResponse
+from django.shortcuts import render, redirect
+from django.http import HttpResponseForbidden, HttpResponse
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.contrib import messages
-from django.shortcuts import redirect
 from django.core.mail import send_mail
 from django.contrib.auth.models import User, Permission
 from django.conf import settings
 import datetime as dt
 import locale
 
-from aplicatie_magazin.models import Produs
-
-
-from .models import Categorie
+from aplicatie_magazin.models import Produs, Categorie
 
 locale.setlocale(locale.LC_ALL, 'ro_RO.UTF-8')
 
@@ -339,22 +335,8 @@ def operatii(request):
         }
     )
 
-def afisare(request):
-    # Exemplu de mesaje
-    messages.debug(request, "Acesta este un mesaj de depanare. :( ")
-    messages.info(request, "Acesta este un mesaj informativ. :) ")
-    messages.success(request, "Actiunea a avut succes! :D ")
-    messages.warning(request, "Acesta este un avertisment. :| ")
-    messages.error(request, "A aparut o eroare! >:((  ")
-   
-    return render(request, 'aplicatie_magazin/un_template.html')
-
-def redirectionare(request):
-    messages.success(request, "Ai fost redirectionat!")
-    return redirect('index') #home
-
 def taguri(request, p):
-    sortare = request.GET.get('sort')
+    sortare = request.GET.get('sort', None)
     coloana = request.GET.get('col', 'pret')
     taguri_active = request.GET.getlist('tag')
 
@@ -362,8 +344,10 @@ def taguri(request, p):
 
     if sortare == 'a':
         p = p.order_by(coloana)
+        messages.debug(request, f"Sortare realizată ascendent după coloana {coloana}")
     elif sortare == 'd':
         p = p.order_by(f'-{coloana}')
+        messages.debug(request, f"Sortare realizată descendent după coloana {coloana}")
 
     toate_tagurile = set()
     for obj in p:
@@ -394,8 +378,11 @@ def taguri(request, p):
 
     if taguri_active:
         p = p.filter(taguri__contains=taguri_active)
+        if p.count() == 0:
+            messages.warning(request, "WARNING: nu există produse care îndeplinesc condițiile")
 
-    ##### paginare
+
+    # paginare
     nrPagina = request.GET.get("pagina", 1)
     paginator = Paginator(p, settings.PROD_PER_PAG)
     mesajEroare = None
@@ -407,12 +394,17 @@ def taguri(request, p):
 
     try:
         obPagina = paginator.page(nrPagina)
+        messages.info(request, f"INFO: te afli la pagina {nrPagina} ")
+        if sortare in ("a", "d") or taguri_active:
+            messages.success(request, "Filtrarea și/sau sortarea produselor a fost aplicată cu succes.")
     except EmptyPage:
         obPagina = None
         mesajEroare = "Nu mai sunt produse"
+        messages.error(request, mesajEroare)
     except PageNotAnInteger:
         obPagina = None
         mesajEroare = "PageNotAnInteger"
+        messages.error(request, mesajEroare)
 
     if obPagina is not None:
             parametri = request.GET.copy()
@@ -479,9 +471,17 @@ def pagina_produs(request, pk):
             .distinct()
         )
         sampled_ids = random.sample(IDS, k=min(settings.K, len(IDS)))
+        if len(IDS) < settings.K:
+            messages.warning(request, "WARNING: există mai puțin de {settings.K} produse din aceeași categorie")
+
         produse_aceeasi_categorie = Produs.objects.filter(pk__in=sampled_ids)
 
+        messages.info(request, f"INFO Te afli pe pagina produsului cu id-ul {pk}")
+        messages.debug(request, f"DEBUG Există {len(produse_aceeasi_categorie)} (de) produs(e) din aceeași categorie.")
+        messages.success(request, f"SUCCES Pagina produsului cu id-ul {pk} a fost accesată cu succes! :D ")
+
     except Produs.DoesNotExist:
+        messages.error(request, "Produs inexistent")
         return render(request, 'aplicatie_magazin/produs_inexistent.html', {'id': pk})
 
     return render(
@@ -498,3 +498,33 @@ def contact(request):
 
 def cos_virtual(request):
     return render(request, 'aplicatie_magazin/in_lucru.html')
+
+def afisare(request):
+    # Exemplu de mesaje
+    messages.debug(request, "Acesta este un mesaj de depanare. :( ")
+    messages.info(request, "Acesta este un mesaj informativ. :) ")
+    messages.success(request, "Actiunea a avut succes! :D ")
+    messages.warning(request, "Acesta este un avertisment. :| ")
+    messages.error(request, "A aparut o eroare! >:((  ")
+   
+    return render(request, 'aplicatie_magazin/un_template.html')
+
+def redirectionare(request):
+    messages.success(request, "Ai fost redirectionat!")
+    return redirect('index') #home
+
+nr_403 = 0
+def interzis(request):
+    global nr_403
+    nr_403 += 1
+
+    return render(
+        request, 'aplicatie_magazin/403.html',
+        {
+            'user': request.user,
+            'titlu': 'EROARE 403: titlu [TEST]',
+            'mesaj_personalizat': 'mesaj_personalizat [TEST]',
+            'nr_403': nr_403,
+            'N_MAX_403': settings.N_MAX_403,
+        }
+    )

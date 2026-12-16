@@ -14,6 +14,8 @@ urlpatterns = [
     path("contact", views.contact, name="contact"),
     path("cos_virtual", views.cos_virtual, name="cos_virtual"),
 
+    path("interzis", views.interzis, name="interzis"),
+
     path("pag1", views.pag1, name="f"),
     path("pag2", views.pag2, name="g"),
     path("info", views.info, name="info"),

@@ -13,6 +13,9 @@ from django.contrib.messages import constants as message_constants
 from pathlib import Path
 import os
 
+# Definiți în settings.py variabila N_MAX_403 (la ce valoare vreti voi, dar mai mare strict ca 1; putem lua de exemplu 5).
+N_MAX_403 = 5
+
 # Se vor selecta în mod aleator K produse (din aceeași categorie cu a produsului curent).
 K = 3
 # Veți pune în setări o variabilă numită STOC_MIN sub care considerăm că produsul e în stoc limitat.
@@ -44,7 +47,7 @@ DATE_FIRMA = {
     "numele_firmei": "magazin de electrocasnice ElectroDjango",
     "anul_infiintarii": 2026,
     "numarul_de_telefon": "+40 123 456 789",
-    "adresa_sediului_principal": "strada aparatelor elecrocasnice numărul 123",
+    "adresa_sediului_principal": "strada aparatelor electrocasnice numărul 123",
     "copyright": "© 2026 ElectroDjango. Toate drepturile rezervate. Contactați-ne pentru detalii",
     "adresa_email_aplicatie": "electrocasnicedjango@gmail.com",
 }
@@ -185,3 +188,6 @@ MESSAGE_TAGS = {
     message_constants.WARNING: 'warning',
     message_constants.ERROR: 'fail',
 }
+
+# pentru a vedea si mesajele de debug
+MESSAGE_LEVEL = message_constants.DEBUG

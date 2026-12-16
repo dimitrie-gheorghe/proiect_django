@@ -10,6 +10,14 @@
 
 <body>
     <header id="top">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
         <h1>{% block title_header %}Site-ul meu{% endblock %}</h1>
         {% include "aplicatie_magazin/meniu.html" %}
     </header>
