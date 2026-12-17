@@ -16,7 +16,7 @@
 </h1>
 <p>
     {% if user.is_authenticated %}
-        Salut, {{ user.get_username }}
+        Salut, {{ user.username }} {% comment %} user.get_username() {% endcomment %}
     {% else %}
         Salut preastimate anonim
     {% endif %}

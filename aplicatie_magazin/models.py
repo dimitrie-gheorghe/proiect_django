@@ -149,7 +149,7 @@ class Produs(models.Model):
             'max_length': "Numele este prea lung (maxim 50 caractere)."
         }
     )
-    pret = models.FloatField(default=None)
+    pret = models.FloatField(default=0)
     companie_furnizatoare = models.ForeignKey(CompaniePartenera, on_delete=models.CASCADE)
     descriere = models.TextField(null=True, blank=True)
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE)

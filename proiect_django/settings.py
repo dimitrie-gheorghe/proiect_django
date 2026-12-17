@@ -21,7 +21,7 @@ K = 3
 # Veți pune în setări o variabilă numită STOC_MIN sub care considerăm că produsul e în stoc limitat.
 STOC_MIN = 5
 # puneți în setări această constantă (PROD_PER_PAG)
-PROD_PER_PAG = 5
+PROD_PER_PAG = -5
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent

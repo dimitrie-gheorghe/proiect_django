@@ -1,5 +1,6 @@
 import random
 import logging
+from django.views.decorators.csrf import csrf_protect
 from django.shortcuts import render, redirect
 from django.http import Http404, HttpResponseForbidden, HttpResponse
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
@@ -553,10 +554,15 @@ def redirectionare(request):
     messages.success(request, "Ai fost redirectionat!")
     return redirect('index') #home
 
-nr_403 = 0
+nr_403 = {}
 def interzis(request):
     global nr_403
-    nr_403 += 1
+    if request.user.is_authenticated:
+        key = request.user.username #.get_username()
+    else:
+        key = "anonim"
+
+    nr_403[key] = nr_403.get(key, 0) + 1
 
     return render(
         request, 'aplicatie_magazin/403.html',
@@ -564,7 +570,7 @@ def interzis(request):
             'user': request.user,
             'titlu': 'EROARE 403: titlu [TEST]',
             'mesaj_personalizat': 'mesaj_personalizat [TEST]',
-            'nr_403': nr_403,
+            'nr_403': nr_403[key],
             'N_MAX_403': settings.N_MAX_403,
         }
     )

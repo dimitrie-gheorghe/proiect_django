@@ -52,7 +52,7 @@ class ProdusForm(forms.ModelForm):
 
     class Meta:
         model = Produs
-        fields = ['nume', 'descriere', 'pret_cumparare', 'procentaj_adaugat', 'companie_furnizatoare', 'brand', 'eficienta', 'stoc', 'imagine', 'taguri']
+        fields = ['nume', 'descriere', 'pret_cumparare', 'procentaj_adaugat', 'companie_furnizatoare', 'brand', 'eficienta', 'categorii', 'stoc', 'imagine', 'taguri']
         labels = {
             'nume': 'Numele produsului',
             'descriere': 'Descrierea produsului',
@@ -71,17 +71,18 @@ class ProdusForm(forms.ModelForm):
 
     def clean_pret_cumparare(self):
         pret_cumparare = self.cleaned_data.get('pret_cumparare')
-        if pret_cumparare <= 0:
+        if pret_cumparare is not None and pret_cumparare <= 0:
             raise forms.ValidationError("Prețul de cumpărare trebuie să fie pozitiv.")
         return pret_cumparare
 
     def clean_procentaj_adaugat(self):
-            procentaj_adaugat = self.cleaned_data.get('procentaj_adaugat')
+        procentaj_adaugat = self.cleaned_data.get('procentaj_adaugat')
+        if procentaj_adaugat is not None:
             if procentaj_adaugat <= 0:
                 raise forms.ValidationError("Procentajul adăugat trebuie să fie pozitiv.")
             if procentaj_adaugat >= 400:
                 raise forms.ValidationError("Prețul final nu poate fi de 5 ori mai scump.")
-            return procentaj_adaugat
+        return procentaj_adaugat
 
     def clean_descriere(self):
         descriere = self.cleaned_data.get('descriere')

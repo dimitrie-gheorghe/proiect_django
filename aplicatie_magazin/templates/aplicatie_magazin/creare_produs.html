@@ -12,7 +12,7 @@
 
 {% block content %}
 <div>
-    <form method="post" action="{% url 'creare_produs' %}" enctype="multipart/form-data>
+    <form method="post" action="{% url 'creare_produs' %}" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Adaugă Produs</button>
